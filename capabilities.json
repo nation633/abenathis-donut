@@ -1,0 +1,717 @@
+{
+  "privileges": [],
+  "dataRoles": [
+    {
+      "name": "category",
+      "kind": "Grouping",
+      "displayName": "Request Status"
+    },
+    {
+      "name": "measure",
+      "kind": "Measure",
+      "displayName": "Request Count"
+    }
+  ],
+  "dataViewMappings": [
+    {
+      "categorical": {
+        "categories": {
+          "for": {
+            "in": "category"
+          },
+          "dataReductionAlgorithm": {
+            "top": {
+              "count": 1000
+            }
+          }
+        },
+        "values": {
+          "select": [
+            {
+              "bind": {
+                "to": "measure"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "objects": {
+    "textSizes": {
+      "displayName": "Text",
+      "properties": {
+        "fontFamily": {
+          "displayName": "Global font family",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
+          }
+        },
+        "messageSize": {
+          "displayName": "Messages",
+          "type": {
+            "numeric": true
+          }
+        }
+      }
+    },
+    "donut": {
+      "displayName": "Donut",
+      "properties": {
+        "innerRadius": {
+          "displayName": "Inner radius (%)",
+          "type": {
+            "numeric": true
+          }
+        },
+        "rotation": {
+          "displayName": "Rotation angle",
+          "type": {
+            "numeric": true
+          }
+        },
+        "sliceSpacing": {
+          "displayName": "Slice gap",
+          "type": {
+            "numeric": true
+          }
+        },
+        "showBorder": {
+          "displayName": "Show slice borders",
+          "type": {
+            "bool": true
+          }
+        },
+        "borderColor": {
+          "displayName": "Border colour",
+          "type": {
+            "fill": {
+              "solid": {
+                "color": true
+              }
+            }
+          }
+        },
+        "borderWidth": {
+          "displayName": "Border width",
+          "type": {
+            "numeric": true
+          }
+        },
+        "sortBy": {
+          "displayName": "Sort slices by",
+          "type": {
+            "enumeration": [
+              {
+                "displayName": "Data order",
+                "value": "Data"
+              },
+              {
+                "displayName": "Value (descending)",
+                "value": "ValueDesc"
+              },
+              {
+                "displayName": "Value (ascending)",
+                "value": "ValueAsc"
+              },
+              {
+                "displayName": "Category (A to Z)",
+                "value": "CategoryAsc"
+              },
+              {
+                "displayName": "Category (Z to A)",
+                "value": "CategoryDesc"
+              }
+            ]
+          }
+        },
+        "showZero": {
+          "displayName": "Show zero-value categories",
+          "type": {
+            "bool": true
+          }
+        }
+      }
+    },
+    "legend": {
+      "displayName": "Legend",
+      "properties": {
+        "show": {
+          "displayName": "Legend",
+          "type": {
+            "bool": true
+          }
+        },
+        "showTitle": {
+          "displayName": "Title",
+          "type": {
+            "bool": true
+          }
+        },
+        "titleText": {
+          "displayName": "Title text",
+          "type": {
+            "text": true
+          }
+        },
+        "position": {
+          "displayName": "Position",
+          "type": {
+            "enumeration": [
+              {
+                "displayName": "Right",
+                "value": "Right"
+              },
+              {
+                "displayName": "Left",
+                "value": "Left"
+              },
+              {
+                "displayName": "Top",
+                "value": "Top"
+              },
+              {
+                "displayName": "Bottom",
+                "value": "Bottom"
+              },
+              {
+                "displayName": "Inside",
+                "value": "Inside"
+              }
+            ]
+          }
+        },
+        "fontSize": {
+          "displayName": "Label text size",
+          "type": {
+            "numeric": true
+          }
+        },
+        "fontColor": {
+          "displayName": "Label colour",
+          "type": {
+            "fill": {
+              "solid": {
+                "color": true
+              }
+            }
+          }
+        },
+        "labelOverrideFont": {
+          "displayName": "Override global font family",
+          "type": {
+            "bool": true
+          }
+        },
+        "labelFontFamily": {
+          "displayName": "Font family",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
+          }
+        },
+        "labelBold": {
+          "displayName": "Bold",
+          "type": {
+            "bool": true
+          }
+        },
+        "labelItalic": {
+          "displayName": "Italic",
+          "type": {
+            "bool": true
+          }
+        },
+        "titleSize": {
+          "displayName": "Title text size",
+          "type": {
+            "numeric": true
+          }
+        },
+        "titleOverrideFont": {
+          "displayName": "Override global font family",
+          "type": {
+            "bool": true
+          }
+        },
+        "titleFontFamily": {
+          "displayName": "Font family",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
+          }
+        },
+        "titleBold": {
+          "displayName": "Bold",
+          "type": {
+            "bool": true
+          }
+        },
+        "titleItalic": {
+          "displayName": "Italic",
+          "type": {
+            "bool": true
+          }
+        },
+        "valueSize": {
+          "displayName": "Value text size",
+          "type": {
+            "numeric": true
+          }
+        },
+        "valueOverrideFont": {
+          "displayName": "Override global font family",
+          "type": {
+            "bool": true
+          }
+        },
+        "valueFontFamily": {
+          "displayName": "Font family",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
+          }
+        },
+        "valueBold": {
+          "displayName": "Bold",
+          "type": {
+            "bool": true
+          }
+        },
+        "valueItalic": {
+          "displayName": "Italic",
+          "type": {
+            "bool": true
+          }
+        },
+        "showCount": {
+          "displayName": "Show data values",
+          "type": {
+            "bool": true
+          }
+        },
+        "showPercent": {
+          "displayName": "Show percentages",
+          "type": {
+            "bool": true
+          }
+        },
+        "showMarkers": {
+          "displayName": "Show colour markers",
+          "type": {
+            "bool": true
+          }
+        }
+      }
+    },
+    "labels": {
+      "displayName": "Detail labels",
+      "properties": {
+        "show": {
+          "displayName": "Detail labels",
+          "type": {
+            "bool": true
+          }
+        },
+        "contents": {
+          "displayName": "Label contents",
+          "type": {
+            "enumeration": [
+              {
+                "displayName": "Category",
+                "value": "Category"
+              },
+              {
+                "displayName": "Data value",
+                "value": "Value"
+              },
+              {
+                "displayName": "Percent of total",
+                "value": "Percent"
+              },
+              {
+                "displayName": "Category and percent",
+                "value": "CategoryPercent"
+              },
+              {
+                "displayName": "Category and value",
+                "value": "CategoryValue"
+              },
+              {
+                "displayName": "Category, value and percent",
+                "value": "All"
+              }
+            ]
+          }
+        },
+        "position": {
+          "displayName": "Position",
+          "type": {
+            "enumeration": [
+              {
+                "displayName": "Outside",
+                "value": "Outside"
+              },
+              {
+                "displayName": "Inside",
+                "value": "Inside"
+              },
+              {
+                "displayName": "Toward center",
+                "value": "Center"
+              }
+            ]
+          }
+        },
+        "color": {
+          "displayName": "Text colour",
+          "type": {
+            "fill": {
+              "solid": {
+                "color": true
+              }
+            }
+          }
+        },
+        "fontSize": {
+          "displayName": "Text size",
+          "type": {
+            "numeric": true
+          }
+        },
+        "labelOverrideFont": {
+          "displayName": "Override global font family",
+          "type": {
+            "bool": true
+          }
+        },
+        "labelFontFamily": {
+          "displayName": "Font family",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
+          }
+        },
+        "labelBold": {
+          "displayName": "Bold",
+          "type": {
+            "bool": true
+          }
+        },
+        "labelItalic": {
+          "displayName": "Italic",
+          "type": {
+            "bool": true
+          }
+        },
+        "decimals": {
+          "displayName": "Decimal places",
+          "type": {
+            "numeric": true
+          }
+        },
+        "displayUnits": {
+          "displayName": "Display units",
+          "type": {
+            "enumeration": [
+              {
+                "displayName": "None",
+                "value": "None"
+              },
+              {
+                "displayName": "Auto",
+                "value": "Auto"
+              },
+              {
+                "displayName": "Thousands",
+                "value": "Thousands"
+              },
+              {
+                "displayName": "Millions",
+                "value": "Millions"
+              },
+              {
+                "displayName": "Billions",
+                "value": "Billions"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "center": {
+      "displayName": "Center value",
+      "properties": {
+        "show": {
+          "displayName": "Center value",
+          "type": {
+            "bool": true
+          }
+        },
+        "label": {
+          "displayName": "Label",
+          "type": {
+            "text": true
+          }
+        },
+        "valueColor": {
+          "displayName": "Value colour",
+          "type": {
+            "fill": {
+              "solid": {
+                "color": true
+              }
+            }
+          }
+        },
+        "valueSize": {
+          "displayName": "Value text size",
+          "type": {
+            "numeric": true
+          }
+        },
+        "valueOverrideFont": {
+          "displayName": "Override global font family",
+          "type": {
+            "bool": true
+          }
+        },
+        "valueFontFamily": {
+          "displayName": "Font family",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
+          }
+        },
+        "valueBold": {
+          "displayName": "Bold",
+          "type": {
+            "bool": true
+          }
+        },
+        "valueItalic": {
+          "displayName": "Italic",
+          "type": {
+            "bool": true
+          }
+        },
+        "labelColor": {
+          "displayName": "Label colour",
+          "type": {
+            "fill": {
+              "solid": {
+                "color": true
+              }
+            }
+          }
+        },
+        "labelSize": {
+          "displayName": "Label text size",
+          "type": {
+            "numeric": true
+          }
+        },
+        "labelOverrideFont": {
+          "displayName": "Override global font family",
+          "type": {
+            "bool": true
+          }
+        },
+        "labelFontFamily": {
+          "displayName": "Font family",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
+          }
+        },
+        "labelBold": {
+          "displayName": "Bold",
+          "type": {
+            "bool": true
+          }
+        },
+        "labelItalic": {
+          "displayName": "Italic",
+          "type": {
+            "bool": true
+          }
+        },
+        "displayUnits": {
+          "displayName": "Display units",
+          "type": {
+            "enumeration": [
+              {
+                "displayName": "None",
+                "value": "None"
+              },
+              {
+                "displayName": "Auto",
+                "value": "Auto"
+              },
+              {
+                "displayName": "Thousands",
+                "value": "Thousands"
+              },
+              {
+                "displayName": "Millions",
+                "value": "Millions"
+              },
+              {
+                "displayName": "Billions",
+                "value": "Billions"
+              }
+            ]
+          }
+        },
+        "decimals": {
+          "displayName": "Decimal places",
+          "type": {
+            "numeric": true
+          }
+        },
+        "showBackground": {
+          "displayName": "Show center background",
+          "type": {
+            "bool": true
+          }
+        },
+        "backgroundColor": {
+          "displayName": "Background colour",
+          "type": {
+            "fill": {
+              "solid": {
+                "color": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "colors": {
+      "displayName": "Data colours",
+      "properties": {
+        "inProgress": {
+          "displayName": "In Progress",
+          "type": {
+            "fill": {
+              "solid": {
+                "color": true
+              }
+            }
+          }
+        },
+        "completed": {
+          "displayName": "Completed",
+          "type": {
+            "fill": {
+              "solid": {
+                "color": true
+              }
+            }
+          }
+        },
+        "testing": {
+          "displayName": "Testing",
+          "type": {
+            "fill": {
+              "solid": {
+                "color": true
+              }
+            }
+          }
+        },
+        "onHold": {
+          "displayName": "On Hold",
+          "type": {
+            "fill": {
+              "solid": {
+                "color": true
+              }
+            }
+          }
+        },
+        "parkingLot": {
+          "displayName": "Parking Lot",
+          "type": {
+            "fill": {
+              "solid": {
+                "color": true
+              }
+            }
+          }
+        },
+        "overdue": {
+          "displayName": "Overdue",
+          "type": {
+            "fill": {
+              "solid": {
+                "color": true
+              }
+            }
+          }
+        },
+        "defaultColor": {
+          "displayName": "Other categories",
+          "type": {
+            "fill": {
+              "solid": {
+                "color": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "tooltip": {
+      "displayName": "Tooltips",
+      "properties": {
+        "show": {
+          "displayName": "Tooltips",
+          "type": {
+            "bool": true
+          }
+        },
+        "showCategory": {
+          "displayName": "Show category",
+          "type": {
+            "bool": true
+          }
+        },
+        "showValue": {
+          "displayName": "Show data value",
+          "type": {
+            "bool": true
+          }
+        },
+        "showPercent": {
+          "displayName": "Show percent of total",
+          "type": {
+            "bool": true
+          }
+        }
+      }
+    }
+  },
+  "tooltips": {
+    "supportedTypes": {
+      "default": true,
+      "canvas": true
+    }
+  },
+  "supportsHighlight": false,
+  "supportsEmptyDataView": true,
+  "supportsKeyboardFocus": true,
+  "supportsLandingPage": true,
+  "supportsMultiVisualSelection": true,
+  "sorting": {
+    "default": {}
+  }
+}

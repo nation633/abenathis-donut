@@ -1,0 +1,22 @@
+{
+  "name": "abenathis-donut",
+  "version": "1.0.0",
+  "description": "Abenathis Donut - Power BI custom visual: status donut with centered total, legend, detail labels and font controls",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "start": "pbiviz start",
+    "package": "pbiviz package",
+    "test": "node test/run-harness.mjs"
+  },
+  "dependencies": {
+    "powerbi-visuals-api": "5.11.0",
+    "powerbi-visuals-utils-dataviewutils": "^6.1.0",
+    "powerbi-visuals-utils-formattingmodel": "^6.0.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "powerbi-visuals-tools": "6.2.0",
+    "typescript": "^5.5.4"
+  }
+}
