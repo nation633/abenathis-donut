@@ -4,7 +4,7 @@
         "displayName": "Abenathis Donut",
         "guid": "AbenathisDonut8C2E4F91A7B56D03C4E9",
         "visualClassName": "Visual",
-        "version": "1.0.0.0",
+        "version": "1.0.1.0",
         "description": "A configurable status donut with a centered total, legend, detail labels and format-pane font controls. Calibri by default.",
         "supportUrl": "https://github.com/nation633/abenathis-donut/issues",
         "gitHubUrl": "https://github.com/nation633/abenathis-donut"

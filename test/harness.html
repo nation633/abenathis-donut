@@ -78,6 +78,12 @@ window.inspect=function(){
     const size=parseFloat(t.getAttribute("font-size")||getComputedStyle(t).fontSize);
     return {text:t.textContent,family:attr,size,weight:t.getAttribute("font-weight"),style:t.getAttribute("font-style"),fill:t.getAttribute("fill")};
   });
+  const host=el.getBoundingClientRect();
+  const boxes=texts.filter(t=>t.textContent).map(t=>{
+    const b=t.getBoundingClientRect();
+    return {t:t.textContent,left:b.left,right:b.right,top:b.top,bottom:b.bottom,w:b.width,h:b.height};
+  });
+  const outside=boxes.filter(b=>b.w>0.5&&(b.left<host.left-1.5||b.right>host.right+1.5||b.top<host.top-1.5||b.bottom>host.bottom+1.5)).map(b=>b.t);
   return {
     hasSvg:!!svg,
     blank:!svg||(!paths.length&&!texts.length),
@@ -90,6 +96,7 @@ window.inspect=function(){
     fills:paths.map(p=>p.getAttribute("fill")),
     legendRows:rows.length,
     opacities:paths.map(p=>p.style.opacity||p.getAttribute("opacity")||"1"),
+    outside,
     nan,
     tag:(el.querySelector("#tag")||{}).textContent||null,
     errors:window.__errors.slice(),

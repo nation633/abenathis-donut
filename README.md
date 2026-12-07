@@ -17,7 +17,7 @@ Use a measure that returns the value for each category. The visual totals those 
 
 - **Text** — global font family (Calibri by default) and the size of messages.
 - **Donut** — inner radius, rotation, slice gap, slice borders, sort order, and whether zero-value categories appear in the legend.
-- **Legend** — show/hide, title, position (right, left, top, bottom or inside), font family/size, counts, percentages and markers.
+- **Legend** — show/hide, title, position (right, left, top, bottom or inside), font family/size, counts, percentages, display units and markers. When both the value and the percentage are on, they appear as one string, for example `42 (48%)` or `1.2K (48%)`.
 - **Detail labels** — show/hide, contents, placement (outside, inside or toward the center), font family/size, decimal places and display units.
 - **Center value** — show/hide, label text, font family/size, colours, display units, decimal places and an optional center background.
 - **Data colours** — named status colours (In Progress, Completed, Testing, On Hold, Parking Lot, Overdue) and a colour for any other category.

@@ -125,6 +125,8 @@ class LegendCard extends SimpleCard {
     valueFont = areaFont("value", true);
     showCount = toggle("showCount", "Show data values", true);
     showPercent = toggle("showPercent", "Show percentages", true);
+    displayUnits = dropdown("displayUnits", "Display units", DISPLAY_UNITS, 0);
+    decimals = num("decimals", "Decimal places", 0, 0, 4);
     showMarkers = toggle("showMarkers", "Show colour markers", true);
     name = "legend";
     displayName = "Legend";
@@ -133,7 +135,7 @@ class LegendCard extends SimpleCard {
         this.fontSize, this.fontColor, ...this.labelFont.slices,
         this.titleSize, ...this.titleFont.slices,
         this.valueSize, ...this.valueFont.slices,
-        this.showCount, this.showPercent, this.showMarkers
+        this.showCount, this.showPercent, this.displayUnits, this.decimals, this.showMarkers
     ];
 }
 

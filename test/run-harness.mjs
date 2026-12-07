@@ -44,6 +44,9 @@ let r = await render({ labels: LABELS, values: VALUES });
 ok(!r.blank && r.hasSvg, "default: visual is not blank");
 ok(r.slices === 5, "default: 5 slices (got " + r.slices + ")");
 ok(r.texts.includes("87") && r.texts.includes("Requests"), "default: center total 87 and label Requests (" + r.texts.join(" | ") + ")");
+ok(r.texts.includes("42 (48%)") && r.texts.includes("28 (32%)") && r.texts.includes("9 (10%)"), "legend shows value with percent in brackets: " + r.texts.filter(x => /%/.test(x)).join(" | "));
+ok(!r.texts.some(x => /\d+\s+\d+%/.test(x) && x.indexOf("(") < 0), "legend does not use a separate un-bracketed percent column");
+ok(!r.outside.length, "default: no clipped text " + JSON.stringify(r.outside));
 ok(r.legendRows === 5, "default: 5 legend rows");
 ok(r.families.every(f => f === "Calibri"), "default font family Calibri: " + r.families.join(", "));
 ok(r.minFont >= 10, "all text >= 10px (min " + r.minFont + ")");
@@ -118,6 +121,9 @@ await page.evaluate(() => {
 await new Promise(res => setTimeout(res, 80));
 r = await inspect();
 ok(r.log.tooltip.some(t => t[0] === "show"), "hovering a slice shows a tooltip: " + JSON.stringify(r.log.tooltip.map(t => t[0])));
+const tip = (r.log.tooltip.find(t => t[0] === "show") || [])[1];
+const tipVals = ((tip && tip.dataItems) || []).map(i => i.value);
+ok(tipVals.some(v => v === "42 (48%)"), "tooltip combines value and percent: " + JSON.stringify(tipVals));
 ok(r.log.select.length >= 1, "clicking a slice records a selection: " + JSON.stringify(r.log.select));
 ok(r.opacities.some(o => o === "0.35") && r.opacities.some(o => o === "1"), "unselected slices are dimmed: " + r.opacities.join(", "));
 await shot("08_selection.png");
@@ -152,6 +158,57 @@ r = await render({
 });
 ok(r.texts.some(t => t.includes("%")) && r.texts.includes("25"), "detail percent labels drawn");
 await shot("10_detail_labels.png");
+
+r = await render({
+  labels: ["Completed", "Testing"], values: [20, 5],
+  objects: { labels: { show: true, contents: "All" }, legend: { show: false } }
+});
+ok(r.texts.some(t => t === "Completed 20 (80%)") && r.texts.some(t => t === "Testing 5 (20%)"), "detail All labels use value (percent%): " + r.texts.join(" | "));
+
+r = await render({
+  labels: ["Completed", "Testing"], values: [2000, 500],
+  objects: { labels: { show: true, contents: "All", displayUnits: "Thousands", decimals: 1 }, legend: { show: false } }
+});
+ok(r.texts.some(t => t.includes("2.0K (80.0%)") || t.includes("2.0K (80%)")), "detail labels respect display units: " + r.texts.join(" | "));
+
+// 12. Legend show-only-value / show-only-percent (no brackets)
+r = await render({ labels: LABELS, values: VALUES, objects: { legend: { showCount: true, showPercent: false } } });
+ok(r.texts.includes("42") && !r.texts.some(t => t.includes("42 (")), "count only: no brackets (" + r.texts.filter(x => /\d/.test(x)).join(" | ") + ")");
+r = await render({ labels: LABELS, values: VALUES, objects: { legend: { showCount: false, showPercent: true } } });
+ok(r.texts.includes("48%") && !r.texts.some(t => /\(.*%\)/.test(t)), "percent only: no brackets around the percent (" + r.texts.filter(x => /%/.test(x)).join(" | ") + ")");
+
+// 13. Legend display units
+r = await render({
+  labels: ["In Progress", "Completed"], values: [1500, 500],
+  objects: { legend: { displayUnits: "Thousands", decimals: 1 } }
+});
+ok(r.texts.includes("1.5K (75%)") && r.texts.includes("0.5K (25%)"), "legend respects display units: " + r.texts.filter(x => /K|%/.test(x)).join(" | "));
+await shot("11_units.png");
+
+// 14. Narrow widths and top/bottom legends must not clip the bracketed values
+r = await render({
+  labels: LABELS, values: VALUES,
+  objects: { legend: { position: "Bottom", showTitle: true, titleText: "Status" } }
+}, { width: 280, height: 200 });
+ok(r.texts.includes("42 (48%)"), "narrow bottom legend still shows 42 (48%)");
+ok(!r.outside.length, "narrow bottom: no clipped text " + JSON.stringify(r.outside));
+await shot("12_narrow_bottom.png");
+
+r = await render({
+  labels: LABELS, values: VALUES,
+  objects: { legend: { position: "Top" } }
+}, { width: 280, height: 200 });
+ok(r.texts.includes("42 (48%)"), "narrow top legend still shows 42 (48%)");
+ok(!r.outside.length, "narrow top: no clipped text " + JSON.stringify(r.outside));
+await shot("13_narrow_top.png");
+
+r = await render({
+  labels: ["A very long status name that should truncate", "Completed"], values: [42, 28],
+  objects: { legend: { position: "Right" } }
+}, { width: 260, height: 180 });
+ok(r.texts.some(t => /\(60%\)|\(48%\)|42 \(/.test(t) || t.includes("42 (60%)")), "narrow right legend keeps the bracketed value: " + r.texts.join(" | "));
+ok(!r.outside.length, "narrow right: no clipped text " + JSON.stringify(r.outside));
+await shot("14_narrow_right.png");
 
 if (pageErrors.length) {
   console.log("PAGE ERRORS:\n" + pageErrors.join("\n"));

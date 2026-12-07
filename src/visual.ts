@@ -100,6 +100,7 @@ export class Visual implements IVisual {
     private settings: VisualSettings = new VisualSettings();
     private slices: Slice[] = [];
     private total = 0;
+    private measureCtx: CanvasRenderingContext2D | null = null;
 
     constructor(options: VisualConstructorOptions) {
         this.host = options.host;
@@ -214,7 +215,7 @@ export class Visual implements IVisual {
         const pos = dropdownValue(this.settings.legend.position, "Right");
         const horizontal = pos === "Top" || pos === "Bottom";
         const legendSize = legendOn
-            ? (horizontal ? this.horizontalLegendHeight(w, h) : Math.min(w * 0.46, 220))
+            ? (horizontal ? this.horizontalLegendHeight(w, h) : this.verticalLegendWidth(w))
             : 0;
         const chartX = pos === "Left" ? legendSize : 0;
         const chartY = pos === "Top" ? legendSize : 0;
@@ -337,15 +338,16 @@ export class Visual implements IVisual {
                 angle += sweep;
                 return;
             }
-            const pct = (slice.value / this.total * 100).toFixed(decimals) + "%";
             const val = this.display(slice.value, units, decimals);
+            const pct = this.percentText(slice.value, decimals);
+            const both = this.valuePercentText(slice.value, true, true, units, decimals, decimals);
             let s = "";
             switch (contents) {
                 case "Category": s = slice.label; break;
                 case "Value": s = val; break;
                 case "Percent": s = pct; break;
                 case "CategoryValue": s = `${slice.label}: ${val}`; break;
-                case "All": s = `${slice.label} ${val} (${pct})`; break;
+                case "All": s = `${slice.label} ${both}`; break;
                 default: s = `${slice.label} (${pct})`;
             }
             this.svg.appendChild(textEl(p[0], p[1], s, font, fill, "middle"));
@@ -368,7 +370,7 @@ export class Visual implements IVisual {
                 this.svg.appendChild(textEl(8, y0 + titleFont.size, String(this.settings.legend.titleText.value), titleFont, labelFill));
                 y0 += titleFont.size + 6;
             }
-            const rowH = Math.max(18, labelFont.size + 8);
+            const rowH = Math.max(18, labelFont.size + 10);
             let x = 8;
             let y = y0;
             this.slices.forEach(d => {
@@ -398,17 +400,66 @@ export class Visual implements IVisual {
         this.slices.forEach((d, i) => this.legendItem(d, x, y + i * rowH, size - 14, labelFont, valueFont, labelFill));
     }
 
+    private legendUnits(): string {
+        return dropdownValue(this.settings.legend.displayUnits, "None");
+    }
+
+    private legendDecimals(): number {
+        return Math.max(0, Math.min(4, Number(this.settings.legend.decimals.value) || 0));
+    }
+
+    private percentText(value: number, decimals: number): string {
+        if (!isFiniteNumber(this.total) || this.total <= 0) {
+            return "–";
+        }
+        const pct = value / this.total * 100;
+        if (!isFiniteNumber(pct)) {
+            return "–";
+        }
+        const d = Math.max(0, Math.min(4, decimals || 0));
+        return pct.toFixed(d) + "%";
+    }
+
+    /** Value and percent as one string. Brackets only when both are shown, e.g. "42 (48%)" or "1.2K (48%)". */
+    private valuePercentText(value: number, showValue: boolean, showPercent: boolean, units: string, valueDecimals: number, percentDecimals = 0): string {
+        const v = showValue ? this.display(value, units, valueDecimals) : "";
+        const p = showPercent ? this.percentText(value, percentDecimals) : "";
+        if (v && p) {
+            return `${v} (${p})`;
+        }
+        return v || p;
+    }
+
     private legendValueText(slice: Slice): string {
-        const count = this.settings.legend.showCount.value ? this.num(slice.value) : "";
-        const pct = this.settings.legend.showPercent.value && this.total > 0
-            ? `${(slice.value / this.total * 100).toFixed(0)}%` : "";
-        return [count, pct].filter(Boolean).join("  ");
+        return this.valuePercentText(
+            slice.value,
+            !!this.settings.legend.showCount.value,
+            !!this.settings.legend.showPercent.value,
+            this.legendUnits(),
+            this.legendDecimals(),
+            0
+        );
     }
 
     private legendItemWidth(slice: Slice, labelFont: FontSpec, valueFont: FontSpec): number {
         const right = this.legendValueText(slice);
         const marker = this.settings.legend.showMarkers.value ? 18 : 0;
-        return marker + estimateWidth(slice.label, labelFont) + (right ? 8 + estimateWidth(right, valueFont) : 0) + 16;
+        return marker + this.textWidth(slice.label, labelFont) + (right ? 8 + this.textWidth(right, valueFont) : 0) + 16;
+    }
+
+    private verticalLegendWidth(w: number): number {
+        const labelFont = this.font("legendLabel");
+        const valueFont = this.font("legendValue");
+        const titleFont = this.font("legendTitle");
+        let maxRow = 0;
+        this.slices.forEach(d => {
+            maxRow = Math.max(maxRow, this.legendItemWidth(d, labelFont, valueFont));
+        });
+        if (this.settings.legend.showTitle.value && this.settings.legend.titleText.value) {
+            maxRow = Math.max(maxRow, 16 + this.textWidth(String(this.settings.legend.titleText.value), titleFont));
+        }
+        // Prefer enough width for the unclipped "42 (48%)" value string, without swallowing the donut.
+        return Math.max(100, Math.min(Math.max(Math.min(w * 0.46, 220), maxRow), w * 0.58));
     }
 
     private horizontalLegendHeight(w: number, h: number): number {
@@ -417,7 +468,7 @@ export class Visual implements IVisual {
         const titleFont = this.font("legendTitle");
         const titleOn = !!(this.settings.legend.showTitle.value && this.settings.legend.titleText.value);
         const titleH = titleOn ? titleFont.size + 6 : 0;
-        const rowH = Math.max(18, labelFont.size + 8);
+        const rowH = Math.max(18, labelFont.size + 10);
         let x = 8;
         let rows = 1;
         this.slices.forEach(d => {
@@ -428,7 +479,7 @@ export class Visual implements IVisual {
             }
             x += itemW;
         });
-        return Math.min(h * 0.42, Math.max(28, titleH + rows * rowH + 8));
+        return Math.min(h * 0.55, Math.max(28, titleH + rows * rowH + 10));
     }
 
     private legendItem(slice: Slice, x: number, y: number, width: number, labelFont: FontSpec, valueFont: FontSpec, fill: string, compact = false): void {
@@ -439,13 +490,25 @@ export class Visual implements IVisual {
             tx += 18;
         }
         const right = this.legendValueText(slice);
-        row.appendChild(textEl(tx, y + labelFont.size + 2, slice.label, labelFont, fill));
-        if (right) {
-            if (compact) {
-                const valueX = tx + estimateWidth(slice.label, labelFont) + 8;
+        const valueW = right ? this.textWidth(right, valueFont) : 0;
+        const gap = 8;
+        let label = slice.label;
+        if (compact) {
+            const maxLabel = Math.max(0, width - (tx - x) - (right ? valueW + gap : 0));
+            label = this.truncate(label, labelFont, maxLabel);
+            row.appendChild(textEl(tx, y + labelFont.size + 2, label, labelFont, fill));
+            if (right) {
+                const valueX = tx + this.textWidth(label, labelFont) + gap;
                 row.appendChild(textEl(valueX, y + valueFont.size + 2, right, valueFont, fill, "start"));
-            } else {
-                row.appendChild(textEl(x + width, y + valueFont.size + 2, right, valueFont, fill, "end"));
+            }
+        } else {
+            const maxLabel = Math.max(0, width - (tx - x) - (right ? valueW + gap : 0));
+            label = this.truncate(label, labelFont, maxLabel);
+            row.appendChild(textEl(tx, y + labelFont.size + 2, label, labelFont, fill));
+            if (right) {
+                // Keep the value+percent string together, right-aligned, inside the row.
+                const valueX = x + width;
+                row.appendChild(textEl(valueX, y + valueFont.size + 2, right, valueFont, fill, "end"));
             }
         }
         this.svg.appendChild(row);
@@ -488,12 +551,11 @@ export class Visual implements IVisual {
         if (this.settings.tooltip.showCategory.value) {
             items.push({ displayName: "Category", value: slice.label });
         }
-        if (this.settings.tooltip.showValue.value) {
-            items.push({ displayName: "Value", value: this.num(slice.value) });
-        }
-        if (this.settings.tooltip.showPercent.value) {
-            const pct = this.total > 0 ? (slice.value / this.total * 100) : 0;
-            items.push({ displayName: "Share", value: isFiniteNumber(pct) ? `${pct.toFixed(1)}%` : "–" });
+        const showValue = !!this.settings.tooltip.showValue.value;
+        const showPercent = !!this.settings.tooltip.showPercent.value;
+        if (showValue || showPercent) {
+            const text = this.valuePercentText(slice.value, showValue, showPercent, this.legendUnits(), this.legendDecimals(), 0);
+            items.push({ displayName: showValue && showPercent ? "Value" : (showValue ? "Value" : "Share"), value: text });
         }
         if (!items.length) {
             items.push({ displayName: slice.label, value: this.num(slice.value) });
@@ -554,6 +616,40 @@ export class Visual implements IVisual {
         if (key === "parking lot") return colorValue(c.parkingLot, "#9E9E9E");
         if (key === "overdue") return colorValue(c.overdue, "#D71920");
         return colorValue(c.defaultColor, "#B7C9C1");
+    }
+
+    private textWidth(text: string, font: FontSpec): number {
+        if (!text) {
+            return 0;
+        }
+        if (!this.measureCtx) {
+            const canvas = document.createElement("canvas");
+            this.measureCtx = canvas.getContext("2d");
+        }
+        if (!this.measureCtx) {
+            return this.textWidth(text, font);
+        }
+        this.measureCtx.font = `${font.italic ? "italic " : ""}${font.bold ? "700" : "400"} ${font.size}px ${font.family}`;
+        const w = this.measureCtx.measureText(text).width;
+        return isFiniteNumber(w) ? w : this.textWidth(text, font);
+    }
+
+    private truncate(text: string, font: FontSpec, maxW: number): string {
+        if (maxW <= 0) {
+            return "";
+        }
+        if (this.textWidth(text, font) <= maxW) {
+            return text;
+        }
+        const ellipsis = "…";
+        if (this.textWidth(ellipsis, font) > maxW) {
+            return "";
+        }
+        let s = text;
+        while (s.length && this.textWidth(s + ellipsis, font) > maxW) {
+            s = s.slice(0, -1);
+        }
+        return s ? s + ellipsis : ellipsis;
     }
 
     private num(value: number): string {

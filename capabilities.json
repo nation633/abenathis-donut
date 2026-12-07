@@ -301,6 +301,39 @@
             "bool": true
           }
         },
+        "displayUnits": {
+          "displayName": "Display units",
+          "type": {
+            "enumeration": [
+              {
+                "displayName": "None",
+                "value": "None"
+              },
+              {
+                "displayName": "Auto",
+                "value": "Auto"
+              },
+              {
+                "displayName": "Thousands",
+                "value": "Thousands"
+              },
+              {
+                "displayName": "Millions",
+                "value": "Millions"
+              },
+              {
+                "displayName": "Billions",
+                "value": "Billions"
+              }
+            ]
+          }
+        },
+        "decimals": {
+          "displayName": "Decimal places",
+          "type": {
+            "numeric": true
+          }
+        },
         "showMarkers": {
           "displayName": "Show colour markers",
           "type": {

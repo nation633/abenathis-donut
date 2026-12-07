@@ -1,6 +1,6 @@
 {
   "name": "abenathis-donut",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Abenathis Donut - Power BI custom visual: status donut with centered total, legend, detail labels and font controls",
   "private": true,
   "license": "MIT",
